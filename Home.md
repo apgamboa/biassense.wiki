@@ -61,17 +61,21 @@ bias-sense/
 
 ---
 
-## 🗓️ Roadmap resumido  
+## 🗓️ Plan Semanal de Actividades – Bias Sense
 
-| Sprint | Fechas 2025 | Qué se entrega | PR grupal |
-|--------|-------------|----------------|-----------|
-| **S0** Kick‑off | *Sa 21 – Ma 24 Jun* | Repo + dataset raw + estructura | Sa 21 Jun |
-| **S1** Ciclo local | *Ma 24 – Sa 28 Jun* | Limpieza inicial, baseline, CI verde | Ju 26 & Sa 28 Jun |
-| **S2** Embeddings + modelo | *Ma 1 – Sa 5 Jul* | Embeddings Qwen + multilabel estable + API mock | Ju 3 & Sa 5 Jul |
-| **S3** Funciones extra | *Ma 8 – Sa 12 Jul* | Generación neutral + subrayado + API real + Compose | Ju 10 & Sa 12 Jul |
-| **S4** Deploy & QA | *Ma 15 – Vi 18 Jul* | API en Render + UI Streamlit Cloud + model card | Ju 17 Jul |
-| **Demo** | *Sa 19 Jul* | Presentación final & live demo | — |
+| Semana | Ana <br>(Data & QA) | Vicente <br>(Embeddings & Gen) | Gerardo <br>(Modelos & FE) | Rafael <br>(API & Infra) | Jared <br>(Plan & UI) |
+|--------|---------------------|--------------------------------|----------------------------|--------------------------|-----------------------|
+| **Semana 1 – Ciclo local mínimo** | • Revisar dataset limpio.<br>• Entregar notebook EDA inicial. | • Generar embeddings Qwen para 1 000 textos de prueba.<br>• Documentar tamaño y tiempo. | • Implementar `split_train_val_test()` (estratificado).<br>• Baseline **LogisticRegression** (bag-of-words). | • Inicializar CI (lint + pytest).<br>• Crear `Dockerfile.api` base. | • Crear estructura carpetas / README.<br>• Configurar GH Action para CI. |
+| **Semana 2 – Embeddings y baseline robusto** | • Agrupar 39 aspects → ~6 etiquetas finales.<br>• Validar balance de clases. | • Embeddings definitivos + feature **sentimiento**.<br>• Guardar `.npy` en `artifacts/`. | • Entrenar modelo multilabel con embeddings.<br>• `evaluation.py` imprime macro/micro-F1. | • FastAPI mock (`/predict` dummy JSON).<br>• Build imagen y push a GHCR `:dev`. | • Streamlit minimal (textarea + JSON).<br>• Conectar a API mock. |
+| **Semana 3 – Funciones extra** | • QA de outputs (25 textos de prueba).<br>• Feedback de FP/FN. | • Prompt engineering → texto neutral.<br>• Implementar `rewrite/qwen_rewriter.py`. | • Fine-tune transformer multilabel.<br>• Error analysis y ajuste umbrales. | • `docker-compose.yml` (API + UI).<br>• Test local de contrato (`pytest`). | • Subrayado con **LIME**.<br>• Visualización coloreada en Streamlit. |
+| **Semana 4 – Deploy & QA final** | • Redactar `docs/model_card.md`.<br>• Validación final sobre 25 textos “gold”. | • Optimizar latencia / memoria embeddings.<br>• Refactor prompt si es necesario. | • Exportar `model.pkl`, `label_binarizer.pkl`.<br>• Registrar métricas en MLflow. | • Despliegue API en Render.<br>• Configurar workflow CD. | • Despliegue Streamlit Cloud.<br>• Ensayo demo y slides. |
 
+---
+
+### Cadencia de Pull-Requests
+- **Jueves** al final de clase → PR de integración intermedia.  
+- **Sábado** al cierre de la sesión → PR principal de la semana.  
+- `main` protegido: CI verde + 1 review (Ana o Jared).
 ---
 
 ## 🔁 Flujo CI/CD (simple)  
@@ -89,7 +93,7 @@ bias-sense/
 
 ---
 
-## 📌 Reglas de oro
+## 📌 Recomendaciones generales
 
 - **Ciclo completo local** antes de añadir complejidad (dato → predicción).
 - **Iterar pequeño**: agregar features o modelos en ramas cortas.
