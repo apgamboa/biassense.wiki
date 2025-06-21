@@ -61,14 +61,14 @@ bias-sense/
 
 ---
 
-## 🗓️ Plan Semanal de Actividades – Bias Sense
+## 🗓️ Plan de Actividades por etapa – Bias Sense
 
 | Semana | Ana <br>(Data & QA) | Vicente <br>(Embeddings & Gen) | Gerardo <br>(Modelos & FE) | Rafael <br>(API & Infra) | Jared <br>(Plan & UI) |
 |--------|---------------------|--------------------------------|----------------------------|--------------------------|-----------------------|
-| **– Ciclo local mínimo** | • Revisar dataset limpio.<br>• Entregar notebook EDA inicial. | • Generar embeddings Qwen para 1 000 textos de prueba.<br>• Documentar tamaño y tiempo. | • Implementar `split_train_val_test()` (estratificado).<br>• Baseline **LogisticRegression** (bag-of-words). | • Inicializar CI (lint + pytest).<br>• Crear `Dockerfile.api` base. | • Crear estructura carpetas / README.<br>• Configurar GH Action para CI. |
-| **– Embeddings y baseline robusto** | • Agrupar 39 aspects → ~6 etiquetas finales.<br>• Validar balance de clases. | • Embeddings definitivos + feature **sentimiento**.<br>• Guardar `.npy` en `artifacts/`. | • Entrenar modelo multilabel con embeddings.<br>• `evaluation.py` imprime macro/micro-F1. | • FastAPI mock (`/predict` dummy JSON).<br>• Build imagen y push a GHCR `:dev`. | • Streamlit minimal (textarea + JSON).<br>• Conectar a API mock. |
-| **– Funciones extra** | • QA de outputs (25 textos de prueba).<br>• Feedback de FP/FN. | • Prompt engineering → texto neutral.<br>• Implementar `rewrite/qwen_rewriter.py`. | • Fine-tune transformer multilabel.<br>• Error analysis y ajuste umbrales. | • `docker-compose.yml` (API + UI).<br>• Test local de contrato (`pytest`). | • Subrayado con **LIME**.<br>• Visualización coloreada en Streamlit. |
-| **– Deploy & QA final** | • Redactar `docs/model_card.md`.<br>• Validación final sobre 25 textos “gold”. | • Optimizar latencia / memoria embeddings.<br>• Refactor prompt si es necesario. | • Exportar `model.pkl`, `label_binarizer.pkl`.<br>• Registrar métricas en MLflow. | • Despliegue API en Render.<br>• Configurar workflow CD. | • Despliegue Streamlit Cloud.<br>• Ensayo demo y slides. |
+| **Ciclo local mínimo** | • Revisar dataset limpio.<br>• Entregar notebook EDA inicial. | • Generar embeddings Qwen para 1 000 textos de prueba.<br>• Documentar tamaño y tiempo. | • Implementar `split_train_val_test()` (estratificado).<br>• Baseline **LogisticRegression** (bag-of-words). | • Inicializar CI (lint + pytest).<br>• Crear `Dockerfile.api` base. | • Crear estructura carpetas / README.<br>• Configurar GH Action para CI. |
+| **Embeddings y baseline robusto** | • Agrupar 39 aspects → ~6 etiquetas finales.<br>• Validar balance de clases. | • Embeddings definitivos + feature **sentimiento**.<br>• Guardar `.npy` en `artifacts/`. | • Entrenar modelo multilabel con embeddings.<br>• `evaluation.py` imprime macro/micro-F1. | • FastAPI mock (`/predict` dummy JSON).<br>• Build imagen y push a GHCR `:dev`. | • Streamlit minimal (textarea + JSON).<br>• Conectar a API mock. |
+| **Funciones extra** | • QA de outputs (25 textos de prueba).<br>• Feedback de FP/FN. | • Prompt engineering → texto neutral.<br>• Implementar `rewrite/qwen_rewriter.py`. | • Fine-tune transformer multilabel.<br>• Error analysis y ajuste umbrales. | • `docker-compose.yml` (API + UI).<br>• Test local de contrato (`pytest`). | • Subrayado con **LIME**.<br>• Visualización coloreada en Streamlit. |
+| **Deploy & QA final** | • Redactar `docs/model_card.md`.<br>• Validación final sobre 25 textos “gold”. | • Optimizar latencia / memoria embeddings.<br>• Refactor prompt si es necesario. | • Exportar `model.pkl`, `label_binarizer.pkl`.<br>• Registrar métricas en MLflow. | • Despliegue API en Render.<br>• Configurar workflow CD. | • Despliegue Streamlit Cloud.<br>• Ensayo demo y slides. |
 
 ---
 
