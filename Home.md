@@ -12,7 +12,7 @@
 
 ---
 
-## 🛠️ Stack Tecnológico (con explicación breve)  
+## 🛠️ Stack Tecnológico
 
 | Capa | Herramienta | ¿Para qué? |
 |------|-------------|-----------|
@@ -39,7 +39,7 @@
 
 ---
 
-## 📂 Estructura de carpetas (resumen)
+## 📂 Estructura de carpetas
 
 ```
 bias-sense/
