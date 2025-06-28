@@ -22,7 +22,7 @@
 | Texto neutral | **Qwen generativo** | Parafrasear sin sesgo |
 | API | **FastAPI** (framework web ligero) + **Docker** (contenedor) | Servir predicciones fuera del notebook |
 | UI | **Streamlit** (web para data science) | Entrada de texto y visualización |
-| CI/CD | **GitHub Actions** (automatiza pruebas) + **Render / Streamlit Cloud** | Desplegar sin pasos manuales |
+| CI/CD | **Render / Streamlit Cloud** | Desplegar sin pasos manuales |
 | Tracking | **MLflow** (opcional) | Guardar experimentos y métricas |
 
 ---
@@ -63,33 +63,12 @@ bias-sense/
 
 ## 🗓️ Plan de Actividades por etapa – Bias Sense
 
-| Semana | Ana <br>(Data & QA) | Vicente <br>(Embeddings & Gen) | Gerardo <br>(Modelos & FE) | Rafael <br>(API & Infra) | Jared <br>(Plan & UI) |
+| Actividades | Ana <br>(Data & QA) | Vicente <br>(Embeddings & Gen) | Gerardo <br>(Modelos & FE) | Rafael <br>(API & Infra) | Jared <br>(Plan & UI) |
 |--------|---------------------|--------------------------------|----------------------------|--------------------------|-----------------------|
 | **Ciclo local mínimo** | • Revisar dataset limpio.<br>• Entregar notebook EDA inicial. | • Generar embeddings Qwen para 1 000 textos de prueba.<br>• Documentar tamaño y tiempo. | • Implementar `split_train_val_test()` (estratificado).<br>• Baseline **LogisticRegression** (bag-of-words). | • Inicializar CI (lint + pytest).<br>• Crear `Dockerfile.api` base. | • Crear estructura carpetas / README.<br>• Configurar GH Action para CI. |
 | **Embeddings y baseline robusto** | • Agrupar 39 aspects → ~6 etiquetas finales.<br>• Validar balance de clases. | • Embeddings definitivos + feature **sentimiento**.<br>• Guardar `.npy` en `artifacts/`. | • Entrenar modelo multilabel con embeddings.<br>• `evaluation.py` imprime macro/micro-F1. | • FastAPI mock (`/predict` dummy JSON).<br>• Build imagen y push a GHCR `:dev`. | • Streamlit minimal (textarea + JSON).<br>• Conectar a API mock. |
 | **Funciones extra** | • QA de outputs (25 textos de prueba).<br>• Feedback de FP/FN. | • Prompt engineering → texto neutral.<br>• Implementar `rewrite/qwen_rewriter.py`. | • Fine-tune transformer multilabel.<br>• Error analysis y ajuste umbrales. | • `docker-compose.yml` (API + UI).<br>• Test local de contrato (`pytest`). | • Subrayado con **LIME**.<br>• Visualización coloreada en Streamlit. |
-| **Deploy & QA final** | • Redactar `docs/model_card.md`.<br>• Validación final sobre 25 textos “gold”. | • Optimizar latencia / memoria embeddings.<br>• Refactor prompt si es necesario. | • Exportar `model.pkl`, `label_binarizer.pkl`.<br>• Registrar métricas en MLflow. | • Despliegue API en Render.<br>• Configurar workflow CD. | • Despliegue Streamlit Cloud.<br>• Ensayo demo y slides. |
-
----
-
-### Cadencia de Pull-Requests
-- **Jueves** al final de clase → PR de integración intermedia.  
-- **Sábado** al cierre de la sesión → PR principal de la semana.  
-- `main` protegido: CI verde + 1 review.
----
-
-## 🔁 Flujo CI/CD (simple)  
-
-1. **CI** (`python-ci.yml`):  
-   - Se ejecuta en cada _push_ o _pull‑request_.  
-   - Pasos: **Black** (formato) → **Pylint** (>7) → **Pytest**.  
-2. **Docker build** (`docker-build.yml`):  
-   - Construye imagen FastAPI y la publica en GHCR.  
-3. **CD API**: Render detecta imagen `latest` y actualiza servicio.  
-4. **CD UI**: Streamlit Cloud se redepliega cuando `main` cambia.  
-
-**Cadencia PR**: Jueves (al final del dia) o Sábado (2 horas antes del final de la clase).  
-`main` protegido: CI verde + 1 review (Ana o Jared).
+| **Deploy & QA final** | • Redactar `docs/model_card.md`.<br>• Validación final sobre 25 textos “gold”. | • Optimizar latencia / memoria embeddings.<br>• Refactor prompt si es necesario. | • Exportar `model.pkl`, `label_binarizer.pkl`.<br>• Registrar métricas en MLflow. | • Despliegue API en Render.<br>• Configurar workflow CD. | • Despliegue Streamlit Cloud.<br>• Slides y demo. |
 
 ---
 
@@ -99,8 +78,36 @@ bias-sense/
 - **Iterar pequeño**: agregar features o modelos en ramas cortas.
 - **Reunión rápida** al inicio de cada clase (≤ 15 min).
 - **Datos congelados** después del jueves 10 de Julio para estabilidad.
-- **Backup**: versión `v0`, `v1`, `v2` en `artifacts/` para rollback.
+
+---
+# ¿Qué significa **Split** en Machine Learning?
+
+En proyectos de NLP (o cualquier ML) **hacer _split_** consiste en **dividir el dataset original en varios subconjuntos** con propósitos diferentes:
+
+| Subconjunto | Propósito | Proporción típica |
+|-------------|-----------|-------------------|
+| **Train** (entrenamiento) | El modelo “aprende” ajustando sus parámetros. | 60 – 80 % |
+| **Validation** (validación) | Se monitoriza el rendimiento mientras se ajustan hiperparámetros y se detecta sobre-ajuste. | 10 – 20 % |
+| **Test** (prueba) | Solo se usa una vez al final: estimar rendimiento real en datos nunca vistos. | 10 – 20 % |
 
 ---
 
-*(Última actualización: 21 Jun 2025)*
+## Estratificación
+
+En clasificación multiclase o multilabel se procura que la distribución de etiquetas sea **similar** en cada subconjunto.  
+Se consigue usando `stratify=labels` en `train_test_split` (scikit-learn) o con librerías especializadas como `iterative-stratification`.
+
+```python
+from sklearn.model_selection import train_test_split
+
+# y puede ser una matriz multilabel (One-Hot) o un vector multiclass
+X_train, X_temp, y_train, y_temp = train_test_split(
+    X, y, test_size=0.3, random_state=42, stratify=y
+)
+
+X_val, X_test, y_val, y_test = train_test_split(
+    X_temp, y_temp, test_size=0.5, random_state=42, stratify=y_temp
+)
+```
+
+Al dividir el dataset en partes (entrenamiento, prueba, etc.), nos aseguramos de que cada parte tenga las mismas proporciones de etiquetas que el conjunto original; así, por ejemplo, si el 30 % de los textos totales muestran sesgo político, cada subgrupo también tendrá cerca de un 30 % con esa etiqueta. Para lograrlo se usa un parámetro llamado stratify, que le dice a la función de división que reparta las filas manteniendo esas proporciones.
