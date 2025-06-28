@@ -111,3 +111,36 @@ X_val, X_test, y_val, y_test = train_test_split(
 ```
 
 Al dividir el dataset en partes (entrenamiento, prueba, etc.), nos aseguramos de que cada parte tenga las mismas proporciones de etiquetas que el conjunto original; así, por ejemplo, si el 30 % de los textos totales muestran sesgo político, cada subgrupo también tendrá cerca de un 30 % con esa etiqueta. Para lograrlo se usa un parámetro llamado stratify, que le dice a la función de división que reparta las filas manteniendo esas proporciones.
+
+---
+
+### 📦 Respuesta estándar de la API **Bias Sense**
+
+A continuación se muestra el **formato JSON** que nuestro backend debe devolver tras analizar un texto.  
+El frontend Streamlit lo utilizará para:
+
+* Dibujar las barras de probabilidad por tipo de sesgo.  
+* Resaltar las frases problemáticas en el texto original.  
+* Mostrar la versión neutral reescrita.
+
+```json
+{
+  "labels": {
+    "politics": 0.70,
+    "gender":   0.45
+  },
+  "spans": [
+    { "start": 4,  "end": 31, "label": "politics" },
+    { "start": 56, "end": 85, "label": "gender"  }
+  ],
+  "neutral_text": "Rewritten neutral version of the input…"
+}
+```
+
+| Clave          | Tipo                | Descripción                                                                                                                                                                      |
+|----------------|---------------------|----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
+| **labels**     | objeto `{str: float}` | Probabilidad (0–1) asignada a cada categoría de sesgo en el texto completo. Solo aparecen las etiquetas evaluadas por el modelo.                                                 |
+| **spans**      | lista de objetos    | Fragmentos “culpables”. Cada elemento indica:<br>• `start` y `end` → posiciones (índices de caracteres) en el texto original.<br>• `label` → categoría de sesgo asociada.         |
+| **neutral_text** | string              | Versión reescrita del texto sin sesgo (generada por el modelo o stub mientras se entrena el generador).                                                                          |
+
+> **Nota:** si el modelo no identifica frases concretas, se devolverá `"spans": []`; el frontend mostrará un aviso en lugar de resaltar texto.
