@@ -141,6 +141,6 @@ El frontend Streamlit lo utilizará para:
 |----------------|---------------------|----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
 | **labels**     | objeto `{str: float}` | Probabilidad (0–1) asignada a cada categoría de sesgo en el texto completo. Solo aparecen las etiquetas evaluadas por el modelo.                                                 |
 | **spans**      | lista de objetos    | Fragmentos “culpables”. Cada elemento indica:<br>• `start` y `end` → posiciones (índices de caracteres) en el texto original.<br>• `label` → categoría de sesgo asociada.         |
-| **neutral_text** | string              | Versión reescrita del texto sin sesgo (generada por el modelo o stub mientras se entrena el generador).                                                                          |
+| **neutral_text** | string              | Versión reescrita del texto sin sesgo (generada por LLM).                                                                          |
 
 > **Nota:** si el modelo no identifica frases concretas, se devolverá `"spans": []`; el frontend mostrará un aviso en lugar de resaltar texto.
